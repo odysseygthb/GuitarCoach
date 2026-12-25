@@ -1,0 +1,17 @@
+node_modules/
+out/
+dist/
+*.tsbuildinfo
+*.log
+.DS_Store
+.env*
+
+# Відео та моделі не зберігаються в репозиторії
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+*.task
+*.tflite
+*.onnx
