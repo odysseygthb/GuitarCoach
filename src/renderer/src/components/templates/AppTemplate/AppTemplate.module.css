@@ -1,0 +1,10 @@
+.app {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+}
+
+.main {
+  min-width: 0;
+  padding: var(--space-6);
+}

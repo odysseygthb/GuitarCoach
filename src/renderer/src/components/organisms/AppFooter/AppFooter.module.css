@@ -1,0 +1,4 @@
+.footer {
+  padding: var(--space-3) var(--space-6);
+  text-align: center;
+}
