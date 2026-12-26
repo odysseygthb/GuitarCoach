@@ -1,0 +1,6 @@
+export { AppFooter } from './AppFooter/AppFooter'
+export { AppHeader } from './AppHeader/AppHeader'
+export { ShortcutsPanel } from './ShortcutsPanel/ShortcutsPanel'
+export { VideoDetails } from './VideoDetails/VideoDetails'
+export { VideoPlayer } from './VideoPlayer/VideoPlayer'
+export { VideoUploader } from './VideoUploader/VideoUploader'

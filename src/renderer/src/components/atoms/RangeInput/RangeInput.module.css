@@ -1,0 +1,10 @@
+.range {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.range:disabled {
+  cursor: not-allowed;
+}

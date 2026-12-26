@@ -1,0 +1,14 @@
+.h1,
+.h2 {
+  margin: 0;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.h1 {
+  font-size: 1.75rem;
+}
+
+.h2 {
+  font-size: 1.125rem;
+}

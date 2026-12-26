@@ -1,13 +1,13 @@
+import { PracticePage, StartPage } from '@/components/pages'
+import { useVideoFile } from '@/hooks/useVideoFile'
+
 export function App() {
-  const { electron, chrome } = window.guitarCoach.versions
+  const { video, error, selectFile } = useVideoFile()
+
+  if (!video) return <StartPage error={error} onSelectFile={selectFile} />
 
   return (
-    <main className="app">
-      <h1>GuitarCoach</h1>
-      <p>Аналіз ритму та посадки за відео гри на гітарі.</p>
-      <footer>
-        Electron {electron} · Chromium {chrome}
-      </footer>
-    </main>
+    // Ключ скидає стан програвача, коли відкрито інше відео.
+    <PracticePage key={video.url} video={video} fileError={error} onSelectFile={selectFile} />
   )
 }

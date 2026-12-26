@@ -1,0 +1,20 @@
+.stack {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.content {
+  min-width: 0;
+}
+
+.sidebar {
+  display: grid;
+  gap: var(--space-4);
+}
