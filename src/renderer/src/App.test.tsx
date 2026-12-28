@@ -5,11 +5,29 @@ import { App } from './App'
 
 const videoFile = (name = 'riff.mp4') => new File(['x'], name, { type: 'video/mp4' })
 
+/** Результат декодування звуку, якого немає в jsdom. */
+const decodeAudioData = vi.fn<(data: ArrayBuffer) => Promise<AudioBuffer>>()
+
+const audioBuffer = (...channels: number[][]) =>
+  ({
+    numberOfChannels: channels.length,
+    sampleRate: 2,
+    getChannelData: (index: number) => Float32Array.from(channels[index] ?? []),
+  }) as AudioBuffer
+
 // jsdom не вміє відтворювати медіа, тому імітуємо лише потрібну частину елемента.
 beforeEach(() => {
   let nextUrl = 0
   URL.createObjectURL = vi.fn(() => `blob:video-${nextUrl++}`)
   URL.revokeObjectURL = vi.fn()
+
+  decodeAudioData.mockReset().mockResolvedValue(audioBuffer([0.5, 0, 0]))
+  vi.stubGlobal(
+    'OfflineAudioContext',
+    class {
+      decodeAudioData = decodeAudioData
+    },
+  )
 
   const { prototype } = HTMLVideoElement
   prototype.requestVideoFrameCallback = vi.fn(() => 1)
@@ -74,6 +92,55 @@ describe('вибір відео', () => {
   it('попереджає про файл без зображення', async () => {
     await openVideo({ width: 0 })
     expect(screen.getByRole('alert').textContent).toContain('немає зображення')
+  })
+})
+
+describe('звук', () => {
+  it('зводить канали й показує властивості доріжки', async () => {
+    await openVideo()
+    decodeAudioData.mockClear()
+    // Піки каналів 1 і 0 у середньому дають 0,5, тобто −6 дБ.
+    decodeAudioData.mockResolvedValue(audioBuffer([1, 0, 0], [0, 0, 0]))
+    await userEvent.upload(screen.getByTestId('file-input'), videoFile('stereo.mp4'))
+    expect(await screen.findByText('0:01.500')).toBeTruthy()
+    expect(screen.getByText(/^[-−]6 дБ$/)).toBeTruthy()
+  })
+
+  it('без звуку пояснює причину, а відео лишається доступним', async () => {
+    decodeAudioData.mockRejectedValue(new DOMException('', 'EncodingError'))
+    await openVideo()
+    expect(await screen.findByText(/немає звуку або його кодек/)).toBeTruthy()
+    expect(screen.getByLabelText<HTMLButtonElement>('Відтворити').disabled).toBe(false)
+  })
+
+  it('попереджає про беззвучну доріжку', async () => {
+    decodeAudioData.mockResolvedValue(audioBuffer([0, 0]))
+    await openVideo()
+    expect(await screen.findByText(/Доріжка беззвучна/)).toBeTruthy()
+  })
+
+  it('не читає завеликий файл', async () => {
+    const file = videoFile('long.mp4')
+    Object.defineProperty(file, 'size', { value: 3 * 1024 ** 3 })
+    render(<App />)
+    await userEvent.upload(screen.getByTestId('file-input'), file)
+    expect(await screen.findByText(/більший за 1,9 ГБ/)).toBeTruthy()
+    expect(decodeAudioData).not.toHaveBeenCalled()
+  })
+
+  it('ігнорує звук попереднього файлу, коли він декодувався довше', async () => {
+    let finishFirst: (buffer: AudioBuffer) => void = () => undefined
+    decodeAudioData.mockReturnValueOnce(new Promise((resolve) => (finishFirst = resolve)))
+    await openVideo()
+    await vi.waitFor(() => expect(decodeAudioData).toHaveBeenCalledTimes(1))
+    await userEvent.upload(screen.getByTestId('file-input'), videoFile('solo.mp4'))
+    expect(await screen.findByText('0:01.500')).toBeTruthy()
+
+    await act(async () => {
+      finishFirst(audioBuffer([0.5, 0, 0, 0, 0, 0, 0, 0]))
+      await Promise.resolve()
+    })
+    expect(screen.queryByText('0:04.000')).toBeNull()
   })
 })
 

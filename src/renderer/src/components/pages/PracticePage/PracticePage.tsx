@@ -1,6 +1,7 @@
 import { Alert, FilePicker } from '@/components/molecules'
-import { ShortcutsPanel, VideoDetails, VideoPlayer } from '@/components/organisms'
+import { AudioDetails, ShortcutsPanel, VideoDetails, VideoPlayer } from '@/components/organisms'
 import { WorkspaceTemplate } from '@/components/templates'
+import { useAudioTrack } from '@/hooks/useAudioTrack'
 import { usePlayerShortcuts } from '@/hooks/usePlayerShortcuts'
 import type { SelectedVideo } from '@/hooks/useVideoFile'
 import { useVideoPlayer, type VideoError } from '@/hooks/useVideoPlayer'
@@ -33,6 +34,7 @@ export function PracticePage({ video, fileError, onSelectFile }: PracticePagePro
     step,
     setPlaybackRate,
   } = useVideoPlayer()
+  const audio = useAudioTrack(video.file)
 
   usePlayerShortcuts({ onTogglePlay: togglePlay, onStep: step })
 
@@ -50,6 +52,7 @@ export function PracticePage({ video, fileError, onSelectFile }: PracticePagePro
             frameRate={frameRate}
             isFrameRateMeasured={isFrameRateMeasured}
           />
+          <AudioDetails extraction={audio} />
           <ShortcutsPanel />
         </>
       }
