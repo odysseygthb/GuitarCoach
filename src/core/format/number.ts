@@ -18,6 +18,11 @@ export function formatFrameRate(frameRate: number): string {
   return `${twoDecimals.format(frameRate)} к/с`
 }
 
+/** Амплітуда від 0 до 1 у децибелах відносно повної гучності. */
+export function formatDecibels(amplitude: number): string {
+  return `${oneDecimal.format(20 * Math.log10(amplitude))} дБ`
+}
+
 export function formatPlaybackRate(rate: number): string {
   return `${twoDecimals.format(rate)}×`
 }

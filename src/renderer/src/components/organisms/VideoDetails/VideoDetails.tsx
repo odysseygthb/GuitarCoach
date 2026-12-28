@@ -1,9 +1,8 @@
 import { formatFileSize, formatFrameRate } from '@core/format/number'
 import { formatTime } from '@core/format/time'
-import { Card, Heading } from '@/components/atoms'
+import { Card, DetailList, Heading } from '@/components/atoms'
 import { DetailRow } from '@/components/molecules'
 import type { VideoMetadata } from '@/hooks/useVideoPlayer'
-import styles from './VideoDetails.module.css'
 
 interface VideoDetailsProps {
   file: File
@@ -21,7 +20,7 @@ export function VideoDetails({
   return (
     <Card>
       <Heading level={2}>Відео</Heading>
-      <dl className={styles.list}>
+      <DetailList>
         <DetailRow label="Файл" value={file.name} />
         <DetailRow label="Розмір" value={formatFileSize(file.size)} />
         {metadata && (
@@ -38,7 +37,7 @@ export function VideoDetails({
             />
           </>
         )}
-      </dl>
+      </DetailList>
     </Card>
   )
 }

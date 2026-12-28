@@ -20,6 +20,7 @@ npm start       # запуск зібраної версії
 - Вибір або перетягування локального відео; файл не залишає комп'ютер
 - Відтворення зі швидкістю 0,25–1×, шкала часу
 - Покадрова навігація: кнопки або клавіші `←` і `→`, пробіл вмикає відтворення та паузу
+- Підготовка звуку до аналізу ритму: тривалість і піковий рівень доріжки, попередження про тишу
 
 Найнадійніший формат: MP4 з кодеком H.264. Підтримка HEVC (типовий запис iPhone) залежить від системи.
 
@@ -43,10 +44,11 @@ src/renderer/src
   components    інтерфейс за atomic structure
     atoms       Button, Icon, Text, RangeInput…
     molecules   Timeline, TransportControls, FilePicker…
-    organisms   VideoPlayer, VideoDetails, VideoUploader…
+    organisms   VideoPlayer, VideoDetails, AudioDetails…
     templates   розкладки сторінок без даних
     pages       StartPage, PracticePage
-  hooks         стан програвача, вибраного файлу, клавіші
+  hooks         стан програвача, вибраного файлу, звуку, клавіші
+  lib           допоміжні функції, витяг звуку з файлу
   styles        кольори, відступи, базові стилі
 ```
 
