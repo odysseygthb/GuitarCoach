@@ -15,6 +15,24 @@ const audioBuffer = (...channels: number[][]) =>
     getChannelData: (index: number) => Float32Array.from(channels[index] ?? []),
   }) as AudioBuffer
 
+/** Імітація Web Worker, якого немає в jsdom. Відповідь надсилає сам тест. */
+class FakeWorker {
+  static instances: FakeWorker[] = []
+  onmessage: ((event: { data: number[] }) => void) | null = null
+  onerror: (() => void) | null = null
+  postMessage = vi.fn()
+  terminate = vi.fn()
+
+  constructor() {
+    FakeWorker.instances.push(this)
+  }
+}
+
+async function startedWorker(index = 0) {
+  await vi.waitFor(() => expect(FakeWorker.instances.length).toBeGreaterThan(index))
+  return FakeWorker.instances[index]!
+}
+
 // jsdom не вміє відтворювати медіа, тому імітуємо лише потрібну частину елемента.
 beforeEach(() => {
   let nextUrl = 0
@@ -28,6 +46,9 @@ beforeEach(() => {
       decodeAudioData = decodeAudioData
     },
   )
+
+  FakeWorker.instances = []
+  vi.stubGlobal('Worker', FakeWorker)
 
   const { prototype } = HTMLVideoElement
   prototype.requestVideoFrameCallback = vi.fn(() => 1)
@@ -141,6 +162,51 @@ describe('звук', () => {
       await Promise.resolve()
     })
     expect(screen.queryByText('0:04.000')).toBeNull()
+  })
+})
+
+describe('атаки нот', () => {
+  it('аналізує доріжку й показує підсумок', async () => {
+    await openVideo()
+    const worker = await startedWorker()
+    expect(screen.getByText('Шукаємо атаки нот…')).toBeTruthy()
+    expect(worker.postMessage).toHaveBeenCalledWith({
+      samples: Float32Array.of(0.5, 0, 0),
+      sampleRate: 2,
+    })
+
+    act(() => worker.onmessage?.({ data: [0.25, 0.5, 1] }))
+    expect(screen.getByText('Атак нот').closest('div')?.textContent).toContain('3')
+    expect(screen.getByText('0:00.250')).toBeTruthy()
+    expect(worker.terminate).toHaveBeenCalled()
+  })
+
+  it('повідомляє, коли атак немає або аналіз не вдався', async () => {
+    const { user } = await openVideo()
+    const first = await startedWorker()
+    act(() => first.onmessage?.({ data: [] }))
+    expect(screen.getByText('Атак нот не знайдено.')).toBeTruthy()
+
+    await user.upload(screen.getByTestId('file-input'), videoFile('solo.mp4'))
+    const second = await startedWorker(1)
+    act(() => second.onerror?.())
+    expect(screen.getByText(/Не вдалося проаналізувати ритм/)).toBeTruthy()
+  })
+
+  it('зупиняє аналіз попереднього відео', async () => {
+    const { user } = await openVideo()
+    const worker = await startedWorker()
+    await user.upload(screen.getByTestId('file-input'), videoFile('solo.mp4'))
+    await startedWorker(1)
+    expect(worker.terminate).toHaveBeenCalled()
+  })
+
+  it('без звуку не запускається', async () => {
+    decodeAudioData.mockRejectedValue(new DOMException('', 'EncodingError'))
+    await openVideo()
+    await screen.findByText(/немає звуку або його кодек/)
+    expect(FakeWorker.instances).toHaveLength(0)
+    expect(screen.queryByText('Ритм')).toBeNull()
   })
 })
 

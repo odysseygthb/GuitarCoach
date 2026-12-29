@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { formatDecibels, formatFileSize, formatFrameRate, formatPlaybackRate } from './number'
+import {
+  formatCount,
+  formatDecibels,
+  formatFileSize,
+  formatFrameRate,
+  formatPlaybackRate,
+} from './number'
 import { formatTime } from './time'
 
 describe('formatTime', () => {
@@ -19,6 +25,7 @@ describe('числа', () => {
   it('форматує українською', () => {
     expect(formatFileSize(512)).toBe('512 Б')
     expect(formatFileSize(1.5 * 1024 ** 2)).toBe('1,5 МБ')
+    expect(formatCount(12_500)).toMatch(/^12\s500$/)
     expect(formatFrameRate(30000 / 1001)).toBe('29,97 к/с')
     expect(formatDecibels(1)).toBe('0 дБ')
     expect(formatDecibels(0.5)).toMatch(/^[-−]6 дБ$/)

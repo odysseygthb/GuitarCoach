@@ -21,6 +21,7 @@ npm start       # запуск зібраної версії
 - Відтворення зі швидкістю 0,25–1×, шкала часу
 - Покадрова навігація: кнопки або клавіші `←` і `→`, пробіл вмикає відтворення та паузу
 - Підготовка звуку до аналізу ритму: тривалість і піковий рівень доріжки, попередження про тишу
+- Визначення атак нот: їхня кількість і час першої; удар по кількох струнах рахується як одна атака
 
 Найнадійніший формат: MP4 з кодеком H.264. Підтримка HEVC (типовий запис iPhone) залежить від системи.
 
@@ -44,11 +45,11 @@ src/renderer/src
   components    інтерфейс за atomic structure
     atoms       Button, Icon, Text, RangeInput…
     molecules   Timeline, TransportControls, FilePicker…
-    organisms   VideoPlayer, VideoDetails, AudioDetails…
+    organisms   VideoPlayer, VideoDetails, AudioDetails, RhythmDetails…
     templates   розкладки сторінок без даних
     pages       StartPage, PracticePage
-  hooks         стан програвача, вибраного файлу, звуку, клавіші
-  lib           допоміжні функції, витяг звуку з файлу
+  hooks         стан програвача, вибраного файлу, звуку, атаки нот, клавіші
+  lib           допоміжні функції, витяг звуку з файлу, Web Worker для аналізу
   styles        кольори, відступи, базові стилі
 ```
 
