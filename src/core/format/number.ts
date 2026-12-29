@@ -14,6 +14,10 @@ export function formatFileSize(bytes: number): string {
   return `${oneDecimal.format(value)} ${UNITS[unit]}`
 }
 
+export function formatCount(count: number): string {
+  return oneDecimal.format(count)
+}
+
 export function formatFrameRate(frameRate: number): string {
   return `${twoDecimals.format(frameRate)} к/с`
 }
