@@ -210,6 +210,80 @@ describe('атаки нот', () => {
   })
 })
 
+describe('темп', () => {
+  async function openWithOnsets(onsets: number[]) {
+    const { user, video } = await openVideo()
+    const worker = await startedWorker()
+    act(() => worker.onmessage?.({ data: onsets }))
+    return { user, video }
+  }
+
+  const marks = (kind: string) =>
+    [...document.querySelectorAll<HTMLElement>(`[data-kind="${kind}"]`)].map(({ style }) =>
+      Number.parseFloat(style.left),
+    )
+  const bpmField = () => screen.getByLabelText<HTMLInputElement>('Темп, BPM')
+  const offsetField = () => screen.getByLabelText<HTMLInputElement>('Перша доля, с')
+
+  it('будує сітку від першої атаки після введення темпу', async () => {
+    const { user } = await openWithOnsets([0.5, 1.6])
+    expect(offsetField().value).toBe('0.5')
+    // Видно 4 секунди, поточна позиція 0 — посередині.
+    expect(marks('onset')).toEqual([62.5, 90])
+    expect(marks('firstBeat')).toEqual([])
+
+    await user.type(bpmField(), '60')
+    expect(marks('firstBeat')).toEqual([62.5])
+    expect(marks('beat')).toEqual([87.5])
+  })
+
+  it('не приймає темп поза межами', async () => {
+    const { user } = await openWithOnsets([0.5])
+    await user.type(bpmField(), '60')
+    await user.clear(bpmField())
+    await user.type(bpmField(), '500')
+    expect(bpmField().getAttribute('aria-invalid')).toBe('true')
+    await user.keyboard('{Enter}')
+    expect(bpmField().value).toBe('')
+    expect(marks('beat')).toEqual([])
+  })
+
+  it('зсуває сітку полем і кнопкою', async () => {
+    const { user } = await openWithOnsets([0.5])
+    await user.type(bpmField(), '60')
+    await user.clear(offsetField())
+    expect(offsetField().value).toBe('')
+    await user.type(offsetField(), '1')
+    expect(marks('firstBeat')).toEqual([75])
+    expect(marks('beat')).toEqual([50, 100])
+
+    fireEvent.change(screen.getByLabelText('Позиція відео'), { target: { value: '4.2' } })
+    await user.click(screen.getByText('Перша доля тут'))
+    expect(offsetField().value).toBe('4.2')
+    expect(marks('firstBeat')).toEqual([50])
+
+    await user.clear(offsetField())
+    await user.tab()
+    expect(offsetField().value).toBe('0.5')
+  })
+
+  it('скидається з новим відео й не показується без атак', async () => {
+    const { user } = await openWithOnsets([0.5])
+    await user.type(bpmField(), '60')
+    await user.upload(screen.getByTestId('file-input'), videoFile('solo.mp4'))
+    const video = screen.getByLabelText<HTMLVideoElement>('Відео гри')
+    Object.defineProperties(video, { duration: { value: 10 }, videoWidth: { value: 1280 } })
+    fireEvent.loadedMetadata(video)
+    const worker = await startedWorker(1)
+    act(() => worker.onmessage?.({ data: [] }))
+    expect(screen.queryByLabelText('Темп, BPM')).toBeNull()
+
+    act(() => worker.onmessage?.({ data: [1] }))
+    expect(bpmField().value).toBe('')
+    expect(offsetField().value).toBe('1')
+  })
+})
+
 describe('керування відтворенням', () => {
   it('перемикає відтворення пробілом і лише один раз, коли фокус на кнопці', async () => {
     const { user, video } = await openVideo()

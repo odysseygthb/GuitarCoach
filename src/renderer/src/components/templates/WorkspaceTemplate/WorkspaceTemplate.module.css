@@ -11,6 +11,8 @@
 }
 
 .content {
+  position: sticky;
+  top: var(--space-4);
   min-width: 0;
 }
 

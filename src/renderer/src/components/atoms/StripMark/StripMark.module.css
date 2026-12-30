@@ -1,0 +1,29 @@
+.mark {
+  position: absolute;
+  translate: -50% 0;
+}
+
+.beat,
+.firstBeat {
+  inset-block: 0;
+  width: 1px;
+  background: var(--color-text-muted);
+}
+
+.firstBeat {
+  width: 4px;
+}
+
+.onset {
+  top: calc(50% - 0.3125rem);
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.playhead {
+  inset-block: 0;
+  width: 2px;
+  background: var(--color-danger);
+}

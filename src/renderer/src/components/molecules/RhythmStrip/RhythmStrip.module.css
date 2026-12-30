@@ -1,0 +1,8 @@
+.strip {
+  position: relative;
+  height: 2.5rem;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-background);
+}

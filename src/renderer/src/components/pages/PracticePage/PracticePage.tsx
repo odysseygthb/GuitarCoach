@@ -1,13 +1,15 @@
-import { Alert, FilePicker } from '@/components/molecules'
+import { Alert, FilePicker, RhythmStrip } from '@/components/molecules'
 import {
   AudioDetails,
   RhythmDetails,
   ShortcutsPanel,
+  TempoSettings,
   VideoDetails,
   VideoPlayer,
 } from '@/components/organisms'
 import { WorkspaceTemplate } from '@/components/templates'
 import { useAudioTrack } from '@/hooks/useAudioTrack'
+import { useBeatGrid } from '@/hooks/useBeatGrid'
 import { useOnsets } from '@/hooks/useOnsets'
 import { usePlayerShortcuts } from '@/hooks/usePlayerShortcuts'
 import type { SelectedVideo } from '@/hooks/useVideoFile'
@@ -44,9 +46,14 @@ export function PracticePage({ video, fileError, onSelectFile }: PracticePagePro
   const audio = useAudioTrack(video.file)
   const track = audio && 'track' in audio ? audio.track : null
   const onsetDetection = useOnsets(track)
+  const onsets = onsetDetection && 'onsets' in onsetDetection ? onsetDetection.onsets : []
+  const { bpm, offset, grid, setBpm, setOffset } = useBeatGrid(onsets[0] ?? 0)
 
   usePlayerShortcuts({ onTogglePlay: togglePlay, onStep: step })
 
+  const duration = metadata?.duration ?? 0
+  const isReady = metadata !== null && error === null
+  const hasRhythm = isReady && onsets.length > 0
   const errorMessage = fileError ?? (error && VIDEO_ERRORS[error])
 
   return (
@@ -63,6 +70,16 @@ export function PracticePage({ video, fileError, onSelectFile }: PracticePagePro
           />
           <AudioDetails extraction={audio} />
           {track && <RhythmDetails detection={onsetDetection} />}
+          {hasRhythm && (
+            <TempoSettings
+              bpm={bpm}
+              offset={offset}
+              currentTime={currentTime}
+              duration={duration}
+              onBpmChange={setBpm}
+              onOffsetChange={setOffset}
+            />
+          )}
           <ShortcutsPanel />
         </>
       }
@@ -71,11 +88,21 @@ export function PracticePage({ video, fileError, onSelectFile }: PracticePagePro
         src={video.url}
         videoRef={videoRef}
         videoEvents={videoEvents}
-        duration={metadata?.duration ?? 0}
+        duration={duration}
         currentTime={currentTime}
         isPlaying={isPlaying}
-        isReady={metadata !== null && error === null}
+        isReady={isReady}
         playbackRate={playbackRate}
+        strip={
+          hasRhythm && (
+            <RhythmStrip
+              currentTime={currentTime}
+              duration={duration}
+              onsets={onsets}
+              grid={grid}
+            />
+          )
+        }
         onSeek={seek}
         onTogglePlay={togglePlay}
         onStep={step}
