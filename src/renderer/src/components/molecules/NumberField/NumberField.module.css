@@ -1,0 +1,10 @@
+.field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.hint {
+  grid-column: 1 / -1;
+}

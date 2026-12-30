@@ -1,7 +1,7 @@
 .video {
   display: block;
   width: 100%;
-  height: calc(100vh - 20rem);
+  height: calc(100vh - 25rem);
   min-height: 12rem;
   border-radius: var(--radius-small);
   background: #000;

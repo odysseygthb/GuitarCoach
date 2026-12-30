@@ -1,4 +1,4 @@
-import type { ComponentProps, RefObject } from 'react'
+import type { ComponentProps, ReactNode, RefObject } from 'react'
 import type { PlaybackRate } from '@core/video/playbackRates'
 import type { FrameDirection } from '@core/video/frames'
 import { Card } from '@/components/atoms'
@@ -17,6 +17,8 @@ interface VideoPlayerProps {
   isPlaying: boolean
   isReady: boolean
   playbackRate: PlaybackRate
+  /** Додаткова смуга під шкалою часу. */
+  strip?: ReactNode
   onSeek: (time: number) => void
   onTogglePlay: () => void
   onStep: (direction: FrameDirection) => void
@@ -32,6 +34,7 @@ export function VideoPlayer({
   isPlaying,
   isReady,
   playbackRate,
+  strip,
   onSeek,
   onTogglePlay,
   onStep,
@@ -50,6 +53,7 @@ export function VideoPlayer({
         {...videoEvents}
       />
       <Timeline currentTime={currentTime} duration={duration} disabled={!isReady} onSeek={onSeek} />
+      {strip}
       <div className={styles.controls}>
         <TransportControls
           isPlaying={isPlaying}
