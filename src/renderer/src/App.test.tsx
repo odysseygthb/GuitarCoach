@@ -267,6 +267,36 @@ describe('темп', () => {
     expect(offsetField().value).toBe('0.5')
   })
 
+  const detail = (label: string) =>
+    screen.getByText(label).closest('dt')?.nextElementSibling?.textContent
+
+  it('оцінює точність і враховує найдрібніші ноти', async () => {
+    const { user } = await openWithOnsets([0.5, 1.5, 1.9, 2.74, 3.51])
+    expect(screen.queryByText('Точність')).toBeNull()
+
+    await user.type(bpmField(), '60')
+    expect(detail('Оцінка')).toBe('60 %')
+    expect(detail('Вчасно')).toBe('3')
+    expect(detail('Рано')).toBe('1')
+    expect(detail('Пізно')).toBe('1')
+    expect(detail('Загальний зсув')).toBe('немає')
+
+    await user.click(screen.getByLabelText('4'))
+    expect(detail('Оцінка')).toBe('80 %')
+    expect(screen.getByText(/шістнадцяті/)).toBeTruthy()
+  })
+
+  it('радить перевірити першу долю, коли зміщена більшість атак', async () => {
+    const { user } = await openWithOnsets([0.5, 1.6, 2.6, 3.6])
+    await user.type(bpmField(), '60')
+    expect(detail('Загальний зсув')).toBe('100 мс пізніше')
+    expect(screen.getByText(/Перевірте кількість нот на долю/)).toBeTruthy()
+
+    await user.clear(offsetField())
+    await user.type(offsetField(), '1.6')
+    expect(screen.queryByText(/Перевірте кількість нот на долю/)).toBeNull()
+  })
+
   it('скидається з новим відео й не показується без атак', async () => {
     const { user } = await openWithOnsets([0.5])
     await user.type(bpmField(), '60')
