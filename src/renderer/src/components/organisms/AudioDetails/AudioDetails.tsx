@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { type AudioTrack, audioDuration, isSilent, peakLevel } from '@core/audio/audioTrack'
-import { formatDecibels } from '@core/format/number'
+import { formatDecibels, formatMilliseconds } from '@core/format/number'
 import { formatTime } from '@core/format/time'
 import { Card, DetailList, Heading, Text } from '@/components/atoms'
 import { DetailRow } from '@/components/molecules'
@@ -11,6 +11,9 @@ const AUDIO_ERRORS: Record<AudioError, string> = {
   unreadable: 'Не вдалося прочитати файл. Можливо, його переміщено або бракує пам’яті.',
   undecodable: 'У файлі немає звуку або його кодек не підтримується.',
 }
+
+/** Коротша пауза перед звуком непомітна й лише відволікала б. */
+const MIN_SHOWN_DELAY = 0.001
 
 /** `null` означає, що звук ще обробляється. */
 export function AudioDetails({ extraction }: { extraction: AudioExtraction | null }) {
@@ -40,6 +43,9 @@ function TrackSummary({ track }: { track: AudioTrack }) {
   return (
     <DetailList>
       <DetailRow label="Тривалість" value={formatTime(audioDuration(track))} />
+      {track.startTime >= MIN_SHOWN_DELAY && (
+        <DetailRow label="Пізніше за відео на" value={formatMilliseconds(track.startTime)} />
+      )}
       <DetailRow label="Піковий рівень" value={formatDecibels(peak)} />
     </DetailList>
   )

@@ -11,6 +11,8 @@ const SILENCE_PEAK = 0.001
 export interface AudioTrack {
   samples: Float32Array
   sampleRate: number
+  /** Коли на шкалі часу відео звучить перший відлік, у секундах. */
+  startTime: number
 }
 
 export function audioDuration({ samples, sampleRate }: AudioTrack): number {

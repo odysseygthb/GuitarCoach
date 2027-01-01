@@ -14,12 +14,12 @@ const BACKGROUND_FACTOR = 1.3
 const MIN_RISE = 0.025
 
 /**
- * Час атак нот у секундах від початку доріжки, за зростанням.
+ * Час атак нот у секундах на шкалі часу відео, за зростанням.
  * Удар по кількох струнах вважається однією атакою.
  * Атаку в перші 40 мс запису виявити не можна: немає з чим порівняти.
  */
 export function detectOnsets(track: AudioTrack): number[] {
-  return pickPeaks(spectralFlux(track))
+  return pickPeaks(spectralFlux(track)).map((time) => time + track.startTime)
 }
 
 /** Локальні максимуми, що помітно вищі за фон навколо них. */

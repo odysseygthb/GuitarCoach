@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { editList, file as mp4File, movie, track } from '@core/mp4/testBoxes'
 import { App } from './App'
 
 const videoFile = (name = 'riff.mp4') => new File(['x'], name, { type: 'video/mp4' })
@@ -173,12 +174,34 @@ describe('атаки нот', () => {
     expect(worker.postMessage).toHaveBeenCalledWith({
       samples: Float32Array.of(0.5, 0, 0),
       sampleRate: 2,
+      startTime: 0,
     })
 
     act(() => worker.onmessage?.({ data: [0.25, 0.5, 1] }))
     expect(screen.getByText('Атак нот').closest('div')?.textContent).toContain('3')
     expect(screen.getByText('0:00.250')).toBeTruthy()
     expect(worker.terminate).toHaveBeenCalled()
+  })
+
+  it('враховує паузу перед початком звуку', async () => {
+    const audio = track(
+      'soun',
+      editList([
+        [478, -1],
+        [1500, 0],
+      ]),
+    )
+    // Справжній декодер забирає буфер, тож прочитати паузу після нього неможливо.
+    decodeAudioData.mockImplementation((data) => {
+      structuredClone(data, { transfer: [data] })
+      return Promise.resolve(audioBuffer([0.5, 0, 0]))
+    })
+    render(<App />)
+    const late = new File([mp4File(movie(audio))], 'late.mp4', { type: 'video/mp4' })
+    await userEvent.upload(screen.getByTestId('file-input'), late)
+    const worker = await startedWorker()
+    expect(worker.postMessage.mock.lastCall?.[0]).toMatchObject({ startTime: 0.478 })
+    expect(screen.getByText('478 мс')).toBeTruthy()
   })
 
   it('повідомляє, коли атак немає або аналіз не вдався', async () => {

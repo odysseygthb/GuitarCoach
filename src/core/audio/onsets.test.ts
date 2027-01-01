@@ -58,13 +58,18 @@ describe('detectOnsets', () => {
   })
 
   it('не залежить від гучності запису', () => {
-    const { samples, sampleRate } = pluckedTrack(2, [
+    const track = pluckedTrack(2, [
       { time: 0.3, frequency: 220 },
       { time: 1, frequency: 330 },
     ])
-    const quiet = { samples: samples.map((sample) => sample * 0.01), sampleRate }
-    expectOnsets(detectOnsets(quiet), detectOnsets({ samples, sampleRate }))
+    const quiet = { ...track, samples: track.samples.map((sample) => sample * 0.01) }
+    expectOnsets(detectOnsets(quiet), detectOnsets(track))
     expectOnsets(detectOnsets(quiet), [0.3, 1])
+  })
+
+  it('відлічує час від початку відео, коли звук починається пізніше', () => {
+    const track = pluckedTrack(2, [{ time: 0.5, frequency: 220 }])
+    expectOnsets(detectOnsets({ ...track, startTime: 0.478 }), [0.978])
   })
 
   it('не приймає вібрато за нові ноти', () => {
@@ -76,12 +81,12 @@ describe('detectOnsets', () => {
       if (time < 0.3) return 0
       return 0.3 * Math.exp(0.3 - time) * (Math.sin(phase) + 0.5 * Math.sin(2 * phase))
     })
-    expectOnsets(detectOnsets({ samples, sampleRate: ANALYSIS_SAMPLE_RATE }), [0.3])
+    expectOnsets(detectOnsets({ samples, sampleRate: ANALYSIS_SAMPLE_RATE, startTime: 0 }), [0.3])
   })
 
   it('не знаходить атак у тиші, шумі та надто короткому записі', () => {
     const detect = (samples: Float32Array) =>
-      detectOnsets({ samples, sampleRate: ANALYSIS_SAMPLE_RATE })
+      detectOnsets({ samples, sampleRate: ANALYSIS_SAMPLE_RATE, startTime: 0 })
     expect(detect(new Float32Array(ANALYSIS_SAMPLE_RATE))).toEqual([])
     expect(detect(whiteNoise(10, 0.01))).toEqual([])
     expect(detect(whiteNoise(0.01, 0.5))).toEqual([])
@@ -89,11 +94,11 @@ describe('detectOnsets', () => {
   })
 
   it('запис, що починається посеред ноти, не має зайвої атаки', () => {
-    const { samples, sampleRate } = pluckedTrack(2, [
+    const track = pluckedTrack(2, [
       { time: 0, frequency: 220 },
       { time: 1, frequency: 220 },
     ])
-    const trimmed = { samples: samples.slice(sampleRate / 2), sampleRate }
+    const trimmed = { ...track, samples: track.samples.slice(track.sampleRate / 2) }
     expectOnsets(detectOnsets(trimmed), [0.5])
   })
 })
