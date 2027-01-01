@@ -1,6 +1,7 @@
 const LOCALE = 'uk-UA'
 const UNITS = ['Б', 'КБ', 'МБ', 'ГБ'] as const
 
+const wholeNumber = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 })
 const oneDecimal = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 })
 const twoDecimals = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 })
 
@@ -25,6 +26,15 @@ export function formatFrameRate(frameRate: number): string {
 /** Амплітуда від 0 до 1 у децибелах відносно повної гучності. */
 export function formatDecibels(amplitude: number): string {
   return `${oneDecimal.format(20 * Math.log10(amplitude))} дБ`
+}
+
+/** Ціле число відсотків. */
+export function formatPercent(percent: number): string {
+  return `${oneDecimal.format(percent)} %`
+}
+
+export function formatMilliseconds(seconds: number): string {
+  return `${wholeNumber.format(seconds * 1000)} мс`
 }
 
 export function formatPlaybackRate(rate: number): string {

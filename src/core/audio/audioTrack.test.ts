@@ -31,6 +31,8 @@ describe('рівень і тривалість', () => {
   })
 
   it('рахує тривалість у секундах', () => {
-    expect(audioDuration({ samples: new Float32Array(33_075), sampleRate: 22_050 })).toBe(1.5)
+    expect(
+      audioDuration({ samples: new Float32Array(33_075), sampleRate: 22_050, startTime: 1 }),
+    ).toBe(1.5)
   })
 })

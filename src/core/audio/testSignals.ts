@@ -32,7 +32,7 @@ export function pluckedTrack(
 ): AudioTrack {
   const samples = whiteNoise(duration, noiseLevel)
   for (const pluck of plucks) addPluck(samples, pluck)
-  return { samples, sampleRate: ANALYSIS_SAMPLE_RATE }
+  return { samples, sampleRate: ANALYSIS_SAMPLE_RATE, startTime: 0 }
 }
 
 /** Відтворюваний білий шум: генератор завжди починає з того самого числа. */

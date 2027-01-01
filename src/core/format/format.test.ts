@@ -4,6 +4,8 @@ import {
   formatDecibels,
   formatFileSize,
   formatFrameRate,
+  formatMilliseconds,
+  formatPercent,
   formatPlaybackRate,
 } from './number'
 import { formatTime } from './time'
@@ -29,6 +31,8 @@ describe('числа', () => {
     expect(formatFrameRate(30000 / 1001)).toBe('29,97 к/с')
     expect(formatDecibels(1)).toBe('0 дБ')
     expect(formatDecibels(0.5)).toMatch(/^[-−]6 дБ$/)
+    expect(formatPercent(82)).toBe('82 %')
+    expect(formatMilliseconds(0.0124)).toBe('12 мс')
     expect(formatPlaybackRate(0.25)).toBe('0,25×')
   })
 })

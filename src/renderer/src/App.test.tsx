@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { editList, file as mp4File, movie, track } from '@core/mp4/testBoxes'
 import { App } from './App'
 
 const videoFile = (name = 'riff.mp4') => new File(['x'], name, { type: 'video/mp4' })
@@ -173,12 +174,34 @@ describe('атаки нот', () => {
     expect(worker.postMessage).toHaveBeenCalledWith({
       samples: Float32Array.of(0.5, 0, 0),
       sampleRate: 2,
+      startTime: 0,
     })
 
     act(() => worker.onmessage?.({ data: [0.25, 0.5, 1] }))
     expect(screen.getByText('Атак нот').closest('div')?.textContent).toContain('3')
     expect(screen.getByText('0:00.250')).toBeTruthy()
     expect(worker.terminate).toHaveBeenCalled()
+  })
+
+  it('враховує паузу перед початком звуку', async () => {
+    const audio = track(
+      'soun',
+      editList([
+        [478, -1],
+        [1500, 0],
+      ]),
+    )
+    // Справжній декодер забирає буфер, тож прочитати паузу після нього неможливо.
+    decodeAudioData.mockImplementation((data) => {
+      structuredClone(data, { transfer: [data] })
+      return Promise.resolve(audioBuffer([0.5, 0, 0]))
+    })
+    render(<App />)
+    const late = new File([mp4File(movie(audio))], 'late.mp4', { type: 'video/mp4' })
+    await userEvent.upload(screen.getByTestId('file-input'), late)
+    const worker = await startedWorker()
+    expect(worker.postMessage.mock.lastCall?.[0]).toMatchObject({ startTime: 0.478 })
+    expect(screen.getByText('478 мс')).toBeTruthy()
   })
 
   it('повідомляє, коли атак немає або аналіз не вдався', async () => {
@@ -265,6 +288,36 @@ describe('темп', () => {
     await user.clear(offsetField())
     await user.tab()
     expect(offsetField().value).toBe('0.5')
+  })
+
+  const detail = (label: string) =>
+    screen.getByText(label).closest('dt')?.nextElementSibling?.textContent
+
+  it('оцінює точність і враховує найдрібніші ноти', async () => {
+    const { user } = await openWithOnsets([0.5, 1.5, 1.9, 2.74, 3.51])
+    expect(screen.queryByText('Точність')).toBeNull()
+
+    await user.type(bpmField(), '60')
+    expect(detail('Оцінка')).toBe('60 %')
+    expect(detail('Вчасно')).toBe('3')
+    expect(detail('Рано')).toBe('1')
+    expect(detail('Пізно')).toBe('1')
+    expect(detail('Загальний зсув')).toBe('немає')
+
+    await user.click(screen.getByLabelText('4'))
+    expect(detail('Оцінка')).toBe('80 %')
+    expect(screen.getByText(/шістнадцяті/)).toBeTruthy()
+  })
+
+  it('радить перевірити першу долю, коли зміщена більшість атак', async () => {
+    const { user } = await openWithOnsets([0.5, 1.6, 2.6, 3.6])
+    await user.type(bpmField(), '60')
+    expect(detail('Загальний зсув')).toBe('100 мс пізніше')
+    expect(screen.getByText(/Перевірте кількість нот на долю/)).toBeTruthy()
+
+    await user.clear(offsetField())
+    await user.type(offsetField(), '1.6')
+    expect(screen.queryByText(/Перевірте кількість нот на долю/)).toBeNull()
   })
 
   it('скидається з новим відео й не показується без атак', async () => {

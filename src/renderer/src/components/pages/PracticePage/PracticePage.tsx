@@ -4,6 +4,7 @@ import {
   RhythmDetails,
   ShortcutsPanel,
   TempoSettings,
+  TimingDetails,
   VideoDetails,
   VideoPlayer,
 } from '@/components/organisms'
@@ -47,7 +48,9 @@ export function PracticePage({ video, fileError, onSelectFile }: PracticePagePro
   const track = audio && 'track' in audio ? audio.track : null
   const onsetDetection = useOnsets(track)
   const onsets = onsetDetection && 'onsets' in onsetDetection ? onsetDetection.onsets : []
-  const { bpm, offset, grid, setBpm, setOffset } = useBeatGrid(onsets[0] ?? 0)
+  const { bpm, offset, grid, subdivision, setBpm, setOffset, setSubdivision } = useBeatGrid(
+    onsets[0] ?? 0,
+  )
 
   usePlayerShortcuts({ onTogglePlay: togglePlay, onStep: step })
 
@@ -78,6 +81,14 @@ export function PracticePage({ video, fileError, onSelectFile }: PracticePagePro
               duration={duration}
               onBpmChange={setBpm}
               onOffsetChange={setOffset}
+            />
+          )}
+          {hasRhythm && grid && (
+            <TimingDetails
+              onsets={onsets}
+              grid={grid}
+              subdivision={subdivision}
+              onSubdivisionChange={setSubdivision}
             />
           )}
           <ShortcutsPanel />
